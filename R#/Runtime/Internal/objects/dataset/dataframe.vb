@@ -1,71 +1,72 @@
 ﻿#Region "Microsoft.VisualBasic::dcd5db484f68564a502b4e1453dd23ad, R#\Runtime\Internal\objects\dataset\dataframe.vb"
 
-    ' Author:
-    ' 
-    '       asuka (amethyst.asuka@gcmodeller.org)
-    '       xie (genetics@smrucc.org)
-    '       xieguigang (xie.guigang@live.com)
-    ' 
-    ' Copyright (c) 2018 GPL3 Licensed
-    ' 
-    ' 
-    ' GNU GENERAL PUBLIC LICENSE (GPL3)
-    ' 
-    ' 
-    ' This program is free software: you can redistribute it and/or modify
-    ' it under the terms of the GNU General Public License as published by
-    ' the Free Software Foundation, either version 3 of the License, or
-    ' (at your option) any later version.
-    ' 
-    ' This program is distributed in the hope that it will be useful,
-    ' but WITHOUT ANY WARRANTY; without even the implied warranty of
-    ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    ' GNU General Public License for more details.
-    ' 
-    ' You should have received a copy of the GNU General Public License
-    ' along with this program. If not, see <http://www.gnu.org/licenses/>.
+' Author:
+' 
+'       asuka (amethyst.asuka@gcmodeller.org)
+'       xie (genetics@smrucc.org)
+'       xieguigang (xie.guigang@live.com)
+' 
+' Copyright (c) 2018 GPL3 Licensed
+' 
+' 
+' GNU GENERAL PUBLIC LICENSE (GPL3)
+' 
+' 
+' This program is free software: you can redistribute it and/or modify
+' it under the terms of the GNU General Public License as published by
+' the Free Software Foundation, either version 3 of the License, or
+' (at your option) any later version.
+' 
+' This program is distributed in the hope that it will be useful,
+' but WITHOUT ANY WARRANTY; without even the implied warranty of
+' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+' GNU General Public License for more details.
+' 
+' You should have received a copy of the GNU General Public License
+' along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 
 
-    ' /********************************************************************************/
+' /********************************************************************************/
 
-    ' Summaries:
-
-
-    ' Code Statistics:
-
-    '   Total Lines: 1090
-    '    Code Lines: 586 (53.76%)
-    ' Comment Lines: 379 (34.77%)
-    '    - Xml Docs: 87.60%
-    ' 
-    '   Blank Lines: 125 (11.47%)
-    '     File Size: 44.31 KB
+' Summaries:
 
 
-    '     Interface IdataframeReader
-    ' 
-    '         Function: getColumn, getRow, getRowNames
-    ' 
-    '     Class dataframe
-    ' 
-    '         Properties: colnames, columns, empty, ncols, nrows
-    '                     rownames
-    ' 
-    '         Constructor: (+3 Overloads) Sub New
-    '         Function: (+4 Overloads) add, (+2 Overloads) checkColumnNames, (+2 Overloads) Create, (+3 Overloads) CreateDataFrame, (+2 Overloads) delete
-    '                   detach, FilterByRowIndex, forEachRow, GetByRowIndex, getBySynonym
-    '                   getKeyByIndex, getNames, getRowIndex, (+2 Overloads) getRowList, getRowNames
-    '                   GetRowNumbers, (+2 Overloads) getVector, hasName, projectByColumn, setNames
-    '                   (+2 Overloads) sliceByRow, subsetColData, ToString
-    ' 
-    ' 
-    ' /********************************************************************************/
+' Code Statistics:
+
+'   Total Lines: 1090
+'    Code Lines: 586 (53.76%)
+' Comment Lines: 379 (34.77%)
+'    - Xml Docs: 87.60%
+' 
+'   Blank Lines: 125 (11.47%)
+'     File Size: 44.31 KB
+
+
+'     Interface IdataframeReader
+' 
+'         Function: getColumn, getRow, getRowNames
+' 
+'     Class dataframe
+' 
+'         Properties: colnames, columns, empty, ncols, nrows
+'                     rownames
+' 
+'         Constructor: (+3 Overloads) Sub New
+'         Function: (+4 Overloads) add, (+2 Overloads) checkColumnNames, (+2 Overloads) Create, (+3 Overloads) CreateDataFrame, (+2 Overloads) delete
+'                   detach, FilterByRowIndex, forEachRow, GetByRowIndex, getBySynonym
+'                   getKeyByIndex, getNames, getRowIndex, (+2 Overloads) getRowList, getRowNames
+'                   GetRowNumbers, (+2 Overloads) getVector, hasName, projectByColumn, setNames
+'                   (+2 Overloads) sliceByRow, subsetColData, ToString
+' 
+' 
+' /********************************************************************************/
 
 #End Region
 
 Imports System.Reflection
 Imports System.Runtime.CompilerServices
+Imports System.Runtime.InteropServices.JavaScript.JSType
 Imports Microsoft.VisualBasic.ComponentModel.Collection
 Imports Microsoft.VisualBasic.ComponentModel.DataSourceModel
 Imports Microsoft.VisualBasic.ComponentModel.DataSourceModel.Repository
@@ -674,33 +675,45 @@ Namespace Runtime.Internal.Object
                 Return GetByRowIndex(index:=i_offset, env)
             ElseIf indexType Like RType.characters Then
                 Dim indexNames As String() = CLRVector.asCharacter(selector)
-                Dim rowNames As Index(Of String) = Me.getRowNames
-                Dim index As New List(Of Integer)
-                Dim i As i32 = 0
-                Dim missing As New List(Of String)
+                Dim slice = sliceByRownames(indexNames, strict, env)
 
-                ' 20221207
-                ' index is zero-based
-                For Each name As String In indexNames
-                    If (i = rowNames.IndexOf(name)) = -1 Then
-                        If strict Then
-                            Return Internal.debug.stop({$"missing row with name '{name}' in the given dataframe...", $"rowname: {name}"}, env)
-                        Else
-                            Call missing.Add(name)
-                        End If
-                    Else
-                        Call index.Add(i)
-                    End If
-                Next
-
-                If missing.Any Then
-                    Call $"missing {missing.Count} row with name '{missing.JoinBy(", ")}' in the given dataframe {ToString()}...".warning
-                End If
-
-                Return GetByRowIndex(index, env) ' checked
+                Return slice
             Else
                 Return Internal.debug.stop(New NotImplementedException(indexType.FullName), env)
             End If
+        End Function
+
+        ''' <summary>
+        ''' slice by row name, the row name is unique in the dataframe object
+        ''' </summary>
+        ''' <param name="indexNames"></param>
+        ''' <param name="env"></param>
+        ''' <returns></returns>
+        Public Function sliceByRownames(indexNames As String(), strict As Boolean, env As Environment) As [Variant](Of dataframe, Message)
+            Dim rowNames As Index(Of String) = Me.getRowNames
+            Dim index As New List(Of Integer)
+            Dim i As i32 = 0
+            Dim missing As New List(Of String)
+
+            ' 20221207
+            ' index is zero-based
+            For Each name As String In indexNames
+                If (i = rowNames.IndexOf(name)) = -1 Then
+                    If strict Then
+                        Return Internal.debug.stop({$"missing row with name '{name}' in the given dataframe...", $"rowname: {name}"}, env)
+                    Else
+                        Call missing.Add(name)
+                    End If
+                Else
+                    Call index.Add(i)
+                End If
+            Next
+
+            If missing.Any Then
+                Call $"missing {missing.Count} row with name '{missing.JoinBy(", ")}' in the given dataframe {ToString()}...".warning
+            End If
+
+            Return GetByRowIndex(index, env) ' checked
         End Function
 
         Public Iterator Function getRowList() As IEnumerable(Of list)
