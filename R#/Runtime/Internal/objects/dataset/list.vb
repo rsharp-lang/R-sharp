@@ -823,6 +823,8 @@ Namespace Runtime.Internal.Object
         ''' Create a tuple list object that contains no data.
         ''' </summary>
         ''' <returns></returns>
+        ''' 
+        <MethodImpl(MethodImplOptions.AggressiveInlining)>
         Public Shared Function empty() As list
             Return New list With {.slots = New Dictionary(Of String, Object)}
         End Function
@@ -831,7 +833,9 @@ Namespace Runtime.Internal.Object
         ''' Create a tuple list object that just contains one scalar value
         ''' </summary>
         ''' <param name="x"></param>
-        ''' <returns></returns>
+        ''' <returns>
+        ''' $list [[1]] <paramref name="x"/>
+        ''' </returns>
         Public Shared Function scalar(x As Object) As list
             Return New list With {.slots = New Dictionary(Of String, Object) From {{"1", x}}}
         End Function
@@ -841,6 +845,8 @@ Namespace Runtime.Internal.Object
         ''' </summary>
         ''' <param name="list"></param>
         ''' <returns></returns>
+        ''' 
+        <MethodImpl(MethodImplOptions.AggressiveInlining)>
         Public Shared Function empty(list As list) As Boolean
             Return list Is Nothing OrElse list.length = 0
         End Function
