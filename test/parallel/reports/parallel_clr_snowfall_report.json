@@ -1,0 +1,33 @@
+﻿{
+  "captures": {
+  },
+  "failureCount": 0,
+  "records": [
+    {
+      "time": "2026-12-02T16:04:27.539",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "parallel_clr_snowfall begin",
+      "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
+      "line": 369,
+      "member": "mark",
+      "threadId": 4,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-02T16:04:28.578",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "parallel_clr_snowfall end",
+      "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
+      "line": 369,
+      "member": "mark",
+      "threadId": 4,
+      "elapsedMs": 0,
+      "succeeded": true
+    }
+  ]
+}

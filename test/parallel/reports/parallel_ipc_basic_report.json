@@ -1,11 +1,11 @@
 ﻿{
   "captures": {
-    "parallel tasks done": "elapsed=00:00:13"
+    "parallel tasks done": "elapsed=00:00:12"
   },
   "failureCount": 0,
   "records": [
     {
-      "time": "2026-12-02T15:59:41.105",
+      "time": "2026-12-02T16:04:32.794",
       "kind": "Mark",
       "level": "infom",
       "expression": null,
@@ -18,11 +18,11 @@
       "succeeded": true
     },
     {
-      "time": "2026-12-02T15:59:53.855",
+      "time": "2026-12-02T16:04:45.336",
       "kind": "Mark",
       "level": "infom",
       "expression": null,
-      "message": "parallel tasks done = elapsed=00:00:13",
+      "message": "parallel tasks done = elapsed=00:00:12",
       "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
       "line": 369,
       "member": "mark",
@@ -31,7 +31,7 @@
       "succeeded": true
     },
     {
-      "time": "2026-12-02T15:59:53.891",
+      "time": "2026-12-02T16:04:45.372",
       "kind": "Mark",
       "level": "infom",
       "expression": null,
