@@ -1,0 +1,14 @@
+Unhandled exception. System.Exception: cannot change value of locked binding for 'list'
+   at SMRUCC.Rsharp.Runtime.Components.Symbol.SetValue(Object x, Environment env, Boolean overrides) in G:\GCModeller\src\R-sharp\R#\Runtime\System\Symbol.vb:line 276
+   at SMRUCC.Rsharp.Interpreter.ExecuteEngine.ExpressionSymbols.Operators.ValueAssignExpression.assignSymbol(Environment envir, Expression symbolName, Boolean isByRef, Object value) in G:\GCModeller\src\R-sharp\R#\Interpreter\ExecuteEngine\ExpressionSymbols\Operators\ValueAssignOperator\ValueAssignExpression.vb:line 481
+   at SMRUCC.Rsharp.Interpreter.ExecuteEngine.ExpressionSymbols.Operators.ValueAssignExpression.DoValueAssign(Environment envir, Expression[] targetSymbols, Boolean isByRef, Object value) in G:\GCModeller\src\R-sharp\R#\Interpreter\ExecuteEngine\ExpressionSymbols\Operators\ValueAssignOperator\ValueAssignExpression.vb:line 195
+   at SMRUCC.Rsharp.Interpreter.ExecuteEngine.ExpressionSymbols.Operators.ValueAssignExpression.DoValueAssign(Environment envir, Object value) in G:\GCModeller\src\R-sharp\R#\Interpreter\ExecuteEngine\ExpressionSymbols\Operators\ValueAssignOperator\ValueAssignExpression.vb:line 187
+   at SMRUCC.Rsharp.Interpreter.ExecutableLoop.ExecuteCodeLine(Expression expression, Environment envir, Boolean& breakLoop) in G:\GCModeller\src\R-sharp\R#\Interpreter\ExecutableLoop.vb:line 245
+   at SMRUCC.Rsharp.Interpreter.ExecutableLoop.Execute(IEnumerable`1 execQueue, Environment env) in G:\GCModeller\src\R-sharp\R#\Interpreter\ExecutableLoop.vb:line 164
+   at SMRUCC.Rsharp.Interpreter.RInterpreter.RunInternal(Rscript Rscript, NamedValue`1[] arguments, Environment& globalEnvir) in G:\GCModeller\src\R-sharp\R#\Interpreter\RInterpreter.vb:line 678
+   at R.NetCore5.Program.RunRScriptFile(String filepath, CommandLine args) in G:\GCModeller\src\R-sharp\studio\R-terminal\Program.vb:line 364
+   at Microsoft.VisualBasic.CommandLine.Interpreter._Closure$__25-0._Lambda$__0() in G:\GCModeller\src\runtime\sciBASIC#\Microsoft.VisualBasic.Core\src\CommandLine\Interpreters\Interpreter.vb:line 275
+   at System.Threading.Thread.StartHelper.Callback(Object state)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
