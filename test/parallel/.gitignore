@@ -1,0 +1,10 @@
+# 测试运行产物
+_run_*.log
+_run_*.log.err
+
+# 各用例的任务输出
+workspace/
+
+# DebugAudit 报告
+reports/*.json
+reports/*.txt

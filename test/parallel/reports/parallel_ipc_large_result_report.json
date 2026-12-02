@@ -1,11 +1,11 @@
 ﻿{
   "captures": {
-    "large result transferred": "elapsed=00:00:10"
+    "large result transferred": "elapsed=00:00:09"
   },
   "failureCount": 0,
   "records": [
     {
-      "time": "2026-12-02T16:11:49.742",
+      "time": "2026-12-02T16:15:28.123",
       "kind": "Mark",
       "level": "infom",
       "expression": null,
@@ -18,11 +18,11 @@
       "succeeded": true
     },
     {
-      "time": "2026-12-02T16:12:00.143",
+      "time": "2026-12-02T16:15:37.342",
       "kind": "Mark",
       "level": "infom",
       "expression": null,
-      "message": "large result transferred = elapsed=00:00:10",
+      "message": "large result transferred = elapsed=00:00:09",
       "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
       "line": 369,
       "member": "mark",
@@ -31,7 +31,7 @@
       "succeeded": true
     },
     {
-      "time": "2026-12-02T16:12:00.299",
+      "time": "2026-12-02T16:15:37.739",
       "kind": "Mark",
       "level": "infom",
       "expression": null,

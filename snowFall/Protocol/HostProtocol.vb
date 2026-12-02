@@ -73,7 +73,15 @@ Namespace Protocol
         End Function
 
         Public Shared Function SlaveTask(processor As InteropService, port As Integer) As String
-            Dim cli As String = DirectCast(processor, R).GetparallelModeCommandLine(master:=port, [delegate]:="Parallel::snowFall")
+            ' 20261202 显式下发主节点地址：LANTools.GetIPAddress 在多网卡/vpn 机器上
+            ' 可能会返回 ipv6 地址，而 bootstrap socket 是绑定在 ipv4 的 any 地址上
+            Dim master As String = Context.Cluster.ClusterPreflight.GetMasterHost()
+            Dim cli As String = DirectCast(processor, R).GetparallelModeCommandLine(
+                master:=port,
+                host:=master,
+                [delegate]:="Parallel::snowFall"
+            )
+
             Return cli
         End Function
     End Class
