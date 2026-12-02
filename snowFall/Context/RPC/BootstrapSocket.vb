@@ -65,6 +65,7 @@ Imports Darwinism.IPC.Networking.Protocols.Reflection
 Imports Darwinism.IPC.Networking.Tcp
 Imports Microsoft.VisualBasic.CommandLine.InteropService.Pipeline
 Imports Microsoft.VisualBasic.Parallel
+Imports snowFall.Context.Cluster
 
 Namespace Context.RPC
 
@@ -87,6 +88,11 @@ Namespace Context.RPC
 
         Dim [stop] As Boolean = False
         Dim status2 As String
+        ''' <summary>
+        ''' is the work process is connected to this bootstrap socket and the run
+        ''' environment is initialized successfully?
+        ''' </summary>
+        Dim _initialized As Boolean = False
 
         Private disposedValue As Boolean
 
@@ -101,6 +107,17 @@ Namespace Context.RPC
         Public ReadOnly Property NotAvaiable As Boolean = False
 
         Public Property compression As Boolean = True
+
+        ''' <summary>
+        ''' is the work process is connected to this bootstrap socket and the run
+        ''' environment is initialized successfully?
+        ''' </summary>
+        ''' <returns></returns>
+        Public ReadOnly Property Initialized As Boolean
+            Get
+                Return _initialized
+            End Get
+        End Property
 
         ''' <summary>
         ''' Create a new socket and start the tcp socket services
@@ -161,8 +178,38 @@ Namespace Context.RPC
             End If
         End Sub
 
+        ''' <summary>
+        ''' run the work process on the current local machine.
+        ''' 
+        ''' this is the legacy api which is used by the local machine parallel computing.
+        ''' </summary>
+        ''' <param name="process"></param>
+        ''' <returns></returns>
         Public Function Run(process As RunSlavePipeline) As RunSlavePipeline
-            Dim task As (background As Thread, wait As Action, Task As Process) = folk(process)
+            Call Run(New LocalLauncher(), Nothing, process.Arguments, 120000)
+            Return process
+        End Function
+
+        ''' <summary>
+        ''' run the work process of the target compute node, and then wait for the job done.
+        ''' </summary>
+        ''' <param name="launcher">the process launcher, ``nothing`` means the local machine</param>
+        ''' <param name="spec">the target compute node, ``nothing`` means the local machine</param>
+        ''' <param name="cli">the commandline which is running on the target node</param>
+        ''' <param name="startupTimeoutMs">
+        ''' the timeout value in milliseconds for waiting the work process connect to this
+        ''' bootstrap socket. this timeout is only applied to the startup handshake, and it
+        ''' will be disabled after the run environment is initialized, so that the long time
+        ''' computation task will not be killed by this timeout.
+        ''' </param>
+        ''' <returns></returns>
+        Public Function Run(launcher As ISlaveLauncher,
+                            spec As HostSpec,
+                            cli As String,
+                            Optional startupTimeoutMs As Integer = 120000) As Process
+
+            Dim task As Process = folk(launcher, spec, cli)
+            Dim deadline As Date = Now.AddMilliseconds(If(startupTimeoutMs <= 0, 120000, startupTimeoutMs))
 
             ' wait at this loop for wait slave node
             ' initialize execute context environment
@@ -173,8 +220,12 @@ Namespace Context.RPC
                 Try
                     ' 20221024
                     ' System.InvalidOperationException: No process is associated with this object.
-                    If task.Task.HasExited Then
+                    If task.HasExited Then
                         Exit Do
+                    ElseIf _initialized Then
+                        ' the work process is connected and the task is running now:
+                        ' the startup timeout should not be applied to the task running
+                        deadline = DateTime.MaxValue
                     End If
                 Catch ex As Exception
                     ' the task is already been exited
@@ -182,76 +233,75 @@ Namespace Context.RPC
                     ' error occurs
                     Exit Do
                 End Try
+
+                If Not _initialized AndAlso Now > deadline Then
+                    Call Kill()
+
+                    Throw New TimeoutException(
+                        $"the work process on '{If(spec Is Nothing, "localhost", spec.ToString)}' is not connected to the bootstrap socket " &
+                        $"in {startupTimeoutMs}ms! please check the ssh connection, the firewall rule and the master node address.")
+                End If
             Loop
 
             If slave_debug Then
                 Call App.Pause()
             End If
 
+            If Not _initialized Then
+                Call Console.Error.WriteLine(
+                    $"[snowFall] the work process on '{If(spec Is Nothing, "localhost", spec.ToString)}' is exited before the run " &
+                    $"environment is initialized! bootstrap_port={port}")
+            End If
+
             Try
                 Call socket.Dispose()
             Catch ex As Exception
             Finally
-                Call Thread.Sleep(5000)
+                Call Thread.Sleep(200)
             End Try
 
             ' wait job done of running slave task
-            Call task.wait()
+            Call waitExit(task)
+            Call setStatus("job done!")
+
+            Return task
+        End Function
+
+        Private Function folk(launcher As ISlaveLauncher, spec As HostSpec, cli As String) As Process
+            If launcher Is Nothing Then
+                launcher = New LocalLauncher()
+            End If
+
+            Call setStatus("folk and wait slave node initializing")
+
+            If is_debug Then
+                Call VBDebugger.EchoLine($" -> [{launcher}] {If(spec Is Nothing, "localhost", spec.ToString)} {cli}")
+            End If
+
+            Dim process As Process = launcher.Start(spec, cli)
+
+            If process Is Nothing Then
+                Throw New InvalidOperationException(
+                    $"unable to start the work process on '{If(spec Is Nothing, "localhost", spec.ToString)}'!")
+            End If
 
             Return process
         End Function
 
-        Private Function folk(process As RunSlavePipeline) As (background As Thread, wait As Action, Task As Process)
-            Dim task As New Process With {
-                .StartInfo = New ProcessStartInfo With {
-                    .Arguments = process.Arguments,
-                    .FileName = "dotnet",
-                    .UseShellExecute = True
-                }
-            }
-            Dim thread As New Thread(
-                Sub()
-                    ' If Not is_debug Then
-                    Call Thread.Sleep(500)
-                    ' Call process.Run()
-                    ' Call Interaction.Shell(process.ToString, AppWinStyle.NormalFocus, Wait:=True)
-                    Call task.Start()
-                    Call task.WaitForExit()
-                    ' End If
-                End Sub)
+        Private Sub waitExit(task As Process)
+            Call setStatus("wait task running")
 
-            If is_debug Then
-                Call VBDebugger.EchoLine($" -> [{process}]")
-            End If
-
-            Call setStatus("folk and wait slave node initializing")
-            Call thread.Start()
-            Call Threading.Thread.Sleep(1000)
-
-            Dim wait As Action =
-                Sub()
-                    Call setStatus("wait task running")
-
-                    Try
-                        Do While Not task.HasExited
-                            If Me.stop Then
-                                Exit Do
-                            Else
-                                Call Thread.Sleep(100)
-                            End If
-                        Loop
-                    Catch ex As Exception
-                        ' 20221024
-                        ' the process object is closed
-                        ' so may throw exception
-                        ' exit from here directly!
-                    End Try
-
-                    Call setStatus("job done!")
-                End Sub
-
-            Return (thread, wait, task)
-        End Function
+            Try
+                Do While Not task.HasExited
+                    Call Thread.Sleep(100)
+                Loop
+            Catch ex As Exception
+                ' 20221024
+                ' the process object is closed
+                ' so may throw exception
+                ' exit from here directly!
+            End Try
+        End Sub
 
         Public Sub Kill()
             ' Call App.Pause()
@@ -291,6 +341,10 @@ Namespace Context.RPC
         ''' <returns></returns>
         <Protocol(Protocols.Initialize)>
         Public Function NodeSetup(request As RequestStream, remoteAddress As System.Net.IPEndPoint) As BufferPipe
+            _initialized = True
+
+            Call setStatus("work process connected")
+
             Dim payload As New List(Of Byte)
 
             Call payload.AddRange(BitConverter.GetBytes(uuid))

@@ -72,6 +72,7 @@ Imports SMRUCC.Rsharp.Runtime.Internal.Object
 Imports SMRUCC.Rsharp.Runtime.Interop
 Imports SMRUCC.Rsharp.Runtime.Vectorization
 Imports snowFall.Context
+Imports snowFall.Context.Cluster
 Imports snowFall.Context.RPC
 Imports REnv = SMRUCC.Rsharp.Runtime
 Imports RInternal = SMRUCC.Rsharp.Runtime.Internal
@@ -137,15 +138,29 @@ Public Module Parallel
     ''' ### makeCluster: Create a Parallel Socket Cluster
     ''' 
     ''' Creates a set of copies of R running in parallel and communicating over sockets.
+    ''' 
+    ''' the cluster specification is a character vector of the compute node description,
+    ''' each element is formatted as ``[user@]host[:port]``, example as:
+    ''' 
+    ''' + ``c("192.168.1.10", "192.168.1.11")``
+    ''' + ``c("build@192.168.1.10:22")``
+    ''' 
+    ''' the normalized host specification string will be returns, and it can be used
+    ''' as the ``hosts`` option value of the ``Parallel::parallel`` api directly.
     ''' </summary>
     ''' <param name="spec">
     ''' A specification appropriate To the type Of cluster.
     ''' </param>
     ''' <param name="env"></param>
-    ''' <returns></returns>
+    ''' <returns>the normalized compute node specification string</returns>
     <ExportAPI("makeCluster")>
-    Public Function makeCluster(<RRawVectorArgument> spec As Object, Optional env As Environment = Nothing)
-        Throw New NotImplementedException
+    Public Function makeCluster(<RRawVectorArgument> spec As Object, Optional env As Environment = Nothing) As String()
+        Dim hosts As String() = CLRVector.asCharacter(spec)
+        Dim workers As HostSpec() = HostSpec.ParseAll(hosts)
+
+        Return workers _
+            .Select(Function(node) node.ToString) _
+            .ToArray
     End Function
 
     <MethodImpl(MethodImplOptions.AggressiveInlining)>
@@ -362,10 +377,60 @@ Public Module Parallel
             End If
         End If
 
-        Dim host As RunParallel = RunParallel.Initialize(task, ___argvSet_____, debug, verbose, compress:=compress, env)
+        ' 解析分布式并行计算的配置选项
+        Dim hosts As String() = Nothing
+        Dim sshKey As String = Nothing
+        Dim sshPort As Integer = 22
+        Dim remoteRscript As String = Nothing
+        Dim remoteLib As String = Nothing
+        Dim masterHost As String = Nothing
+        Dim dryRun As Boolean = False
+        Dim preflight As Boolean = True
+
+        If Not ___argvSet_____ Is Nothing Then
+            hosts = ___argvSet_____.getValue(Of String())("hosts", env, Nothing)
+            sshKey = ___argvSet_____.getValue(Of String())("ssh_key", env, Nothing)
+            sshPort = ___argvSet_____.getValue(Of Integer)("ssh_port", env, 22)
+            remoteRscript = ___argvSet_____.getValue(Of String())("rscript", env, Nothing)
+            remoteLib = ___argvSet_____.getValue(Of String())("libpath", env, Nothing)
+            masterHost = ___argvSet_____.getValue(Of String())("master_host", env, Nothing)
+            dryRun = ___argvSet_____.getValue(Of Boolean)("dry_run", env, False)
+            preflight = ___argvSet_____.getValue(Of Boolean)("preflight", env, True)
+        End If
+
+        Dim workers As HostSpec() = HostSpec.ParseAll(hosts, If(sshPort <= 0, 22, sshPort))
+
+        If remoteRscript.StringEmpty AndAlso Not remoteLib.StringEmpty Then
+            remoteRscript = $"{remoteLib.TrimEnd("/"c, "\"c)}/Rscript.dll"
+        ElseIf remoteLib.StringEmpty AndAlso Not remoteRscript.StringEmpty Then
+            remoteLib = remoteRscript.ParentPath
+        End If
+
+        Dim host As RunParallel = RunParallel.Initialize(
+            task:=task,
+            argv:=___argvSet_____,
+            debug:=debug,
+            verbose:=verbose,
+            compress:=compress,
+            env:=env,
+            workers:=workers,
+            masterHost:=masterHost,
+            sshKey:=sshKey,
+            remoteRscript:=remoteRscript,
+            remoteLibPath:=remoteLib,
+            dryRun:=dryRun,
+            preflight:=preflight)
 
         If host.error IsNot Nothing Then
             Return host.error
+        End If
+
+        If Not workers.IsNullOrEmpty Then
+            Call println($"distributed parallel: {workers.Length} compute node(s), master={host.masterHost}")
+
+            For Each node As HostSpec In workers
+                Call println($"  compute node: {node}")
+            Next
         End If
 
         Call println($"config for slave parallel: {slaveParallel}")

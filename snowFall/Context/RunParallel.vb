@@ -76,6 +76,7 @@ Imports Microsoft.VisualBasic.Emit.Delegates
 Imports Microsoft.VisualBasic.Language
 Imports Microsoft.VisualBasic.Language.[Default]
 Imports Microsoft.VisualBasic.Linq
+Imports snowFall.Context.Cluster
 Imports SMRUCC.Rsharp.Development.CodeAnalysis
 Imports SMRUCC.Rsharp.Development.Package.File
 Imports SMRUCC.Rsharp.Interpreter.ExecuteEngine
@@ -138,6 +139,51 @@ Public Class RunParallel
     Public Property debug As Boolean = False
     Public Property slaveDebug As Boolean = False
 
+    ''' <summary>
+    ''' the remote compute nodes of the distributed parallel computing.
+    ''' 
+    ''' a empty collection means all of the work process is running on the 
+    ''' current local machine.
+    ''' </summary>
+    ''' <returns></returns>
+    Public Property workers As HostSpec() = Nothing
+    ''' <summary>
+    ''' the address of the master node which is visible by the work nodes
+    ''' </summary>
+    ''' <returns></returns>
+    Public Property masterHost As String = Nothing
+    ''' <summary>
+    ''' the private key file path of the ssh client
+    ''' </summary>
+    ''' <returns></returns>
+    Public Property sshKey As String = Nothing
+    ''' <summary>
+    ''' the path of the ``Rscript.dll`` file on the remote compute node
+    ''' </summary>
+    ''' <returns></returns>
+    Public Property remoteRscript As String = Nothing
+    ''' <summary>
+    ''' the application home directory of the R# runtime on the remote compute node
+    ''' </summary>
+    ''' <returns></returns>
+    Public Property remoteLibPath As String = Nothing
+    ''' <summary>
+    ''' only print the generated commandline of the work process, and do not start it
+    ''' </summary>
+    ''' <returns></returns>
+    Public Property dryRun As Boolean = False
+    ''' <summary>
+    ''' the timeout value in milliseconds for waiting the work process connect to
+    ''' the bootstrap socket
+    ''' </summary>
+    ''' <returns></returns>
+    Public Property startupTimeoutMs As Integer = 120000
+    ''' <summary>
+    ''' the launcher of the remote work process
+    ''' </summary>
+    ''' <returns></returns>
+    Public Property launcher As ISlaveLauncher = Nothing
+
     Protected Sub New(clone As RunParallel)
         Me.error = clone.error
         Me.master = clone.master
@@ -149,6 +195,14 @@ Public Class RunParallel
         Me.debugPort = clone.debugPort
         Me.debug = clone.debug
         Me.slaveDebug = clone.slaveDebug
+        Me.workers = clone.workers
+        Me.masterHost = clone.masterHost
+        Me.sshKey = clone.sshKey
+        Me.remoteRscript = clone.remoteRscript
+        Me.remoteLibPath = clone.remoteLibPath
+        Me.dryRun = clone.dryRun
+        Me.startupTimeoutMs = clone.startupTimeoutMs
+        Me.launcher = clone.launcher
     End Sub
 
     Protected Sub New()
@@ -179,6 +233,36 @@ Public Class RunParallel
         Dim result As Object = Nothing
         Dim bootstrap As BootstrapSocket = Nothing
         Dim println = master.env.WriteLineHandler
+        ' 轮询分配任务到各个计算节点
+        Dim spec As HostSpec = Nothing
+
+        If Not workers.IsNullOrEmpty Then
+            spec = workers(index Mod workers.Length)
+        End If
+
+        If dryRun Then
+            ' 只打印将会被执行的命令行，不真正启动工作进程
+            Dim port As Integer = 10000 + index
+            Dim taskName As String = If(taskNames.IsNullOrEmpty, "", taskNames(index))
+            Dim cli As String
+
+            If spec Is Nothing OrElse spec.IsLocal Then
+                cli = worker.GetparallelModeCommandLine(
+                    master:=port,
+                    host:=masterHost,
+                    [delegate]:="Parallel::slave",
+                    task:=taskName
+                )
+                cli = $"[local] dotnet {cli}"
+            Else
+                cli = $"[ssh] {spec.RemoteTarget} {ClusterPreflight.BuildRemoteCli(remoteRscript, port, masterHost, taskName, remoteLibPath)}"
+            End If
+
+            Call println($"[dry-run] node#{index} -> {If(spec Is Nothing, "localhost", spec.ToString)}")
+            Call println($"         {cli}")
+
+            Return $"DRY-RUN#{index}@{If(spec Is Nothing, "localhost", spec.ToString)}"
+        End If
 
         Do While True
             bootstrap = New BootstrapSocket(
@@ -210,20 +294,44 @@ Public Class RunParallel
             TempFileSystem.GetAppSysTempFile(".log", $"{App.PID}.{bootstrap.GetHashCode}.{index}", $"task_{index}___-"),
             Nothing
         )
-        Dim task As String = worker.GetparallelModeCommandLine(
-            master:=bootstrap.port,
-            [delegate]:="Parallel::slave",
-            redirect_stdout:=tempfile
-        )
-        Dim SetDllDirectory As String = master.env.globalEnvironment.options.getOption("SetDllDirectory") Or AppHome
-        Dim SetTaskName As String = If(taskNames.IsNullOrEmpty, "", $"--task ""{taskNames(index)}""")
-        Dim process As RunSlavePipeline = worker.CreateSlave($"{task} {SetTaskName} --SetDllDirectory {SetDllDirectory.CLIPath}")
+        Dim SetDllDirectory As String = master.env.globalEnvironment.options.getOption("SetDllDirectory") Or
+            If(remoteLibPath.StringEmpty, AppHome, remoteLibPath)
+        Dim taskNameArg As String = If(taskNames.IsNullOrEmpty, "", taskNames(index))
 
-        If debug Then
-            Call println(process.ToString)
+        If spec Is Nothing OrElse spec.IsLocal Then
+            ' 本地多进程模式：通过 dotnet 命令启动新的 R# 进程
+            Dim task As String = worker.GetparallelModeCommandLine(
+                master:=bootstrap.port,
+                host:=masterHost,
+                [delegate]:="Parallel::slave",
+                redirect_stdout:=tempfile
+            )
+            Dim SetTaskName As String = If(taskNameArg.StringEmpty, "", $"--task ""{taskNameArg}""")
+            Dim process As RunSlavePipeline = worker.CreateSlave($"{task} {SetTaskName} --SetDllDirectory {SetDllDirectory.CLIPath}")
+
+            If debug Then
+                Call println(process.ToString)
+            End If
+
+            Call bootstrap.Run(process)
+        Else
+            ' 分布式模式：通过 ssh 在远端物理机上启动工作进程
+            Dim cli As String = ClusterPreflight.BuildRemoteCli(
+                rscript:=remoteRscript,
+                masterPort:=bootstrap.port,
+                masterHost:=masterHost,
+                taskName:=taskNameArg,
+                setDllDirectory:=SetDllDirectory,
+                redirect_stdout:=tempfile
+            )
+
+            If debug Then
+                Call println($"[ssh] {spec.RemoteTarget} {cli}")
+            End If
+
+            Call bootstrap.Run(If(launcher, New SshLauncher With {.SshKey = sshKey}), spec, cli, startupTimeoutMs)
         End If
 
-        Call bootstrap.Run(process)
         Call getResult(uuid:=index, result)
         Call println($"get parallel result from node_#{index}! (cost {StringFormats.ReadableElapsedTime(Now - t0)})")
 
@@ -254,7 +362,15 @@ Public Class RunParallel
                                       debug As Boolean,
                                       verbose As Boolean,
                                       compress As Boolean,
-                                      env As Environment) As RunParallel
+                                      env As Environment,
+                                      Optional workers As HostSpec() = Nothing,
+                                      Optional masterHost As String = Nothing,
+                                      Optional sshKey As String = Nothing,
+                                      Optional remoteRscript As String = Nothing,
+                                      Optional remoteLibPath As String = Nothing,
+                                      Optional dryRun As Boolean = False,
+                                      Optional preflight As Boolean = True,
+                                      Optional startupTimeoutMs As Integer = 120000) As RunParallel
 
         Dim parallelBase As New MasterContext(
             env:=env,
@@ -326,19 +442,62 @@ Public Class RunParallel
         If checkSize.Distinct.Count <> 1 Then
             Return RInternal.debug.stop("the sequence size should be equals to each other!", env)
         Else
+            Dim seqDict As Dictionary(Of String, Array) = seqSet _
+                .ToDictionary(Function(i) i.name,
+                              Function(i)
+                                  Return DirectCast(i.value, Array)
+                              End Function)
+            Dim localMaster As String = ClusterPreflight.GetMasterHost(masterHost)
+
+            If Not workers.IsNullOrEmpty AndAlso Not dryRun Then
+                If remoteRscript.StringEmpty Then
+                    Return RInternal.debug.stop(
+                        "the remote R# runtime file path(`rscript`) is required for the distributed parallel!", env)
+                End If
+
+                If preflight Then
+                    Dim sshLauncher As New SshLauncher With {
+                        .SshKey = sshKey,
+                        .Verbose = verbose
+                    }
+                    Dim sharedPaths As String() = ClusterPreflight.CollectLocalPaths(seqDict)
+
+                    If verbose Then
+                        Call println($"preflight check for {workers.Length} compute node(s), {sharedPaths.Length} shared input path(s)...")
+                    End If
+
+                    Try
+                        Call ClusterPreflight.Validate(workers, sshLauncher, remoteRscript, sharedPaths, verbose)
+                    Catch ex As Exception
+                        Return RInternal.debug.stop(ex, env)
+                    End Try
+                End If
+            End If
+
+            If verbose Then
+                For Each node As HostSpec In If(workers, New HostSpec() {})
+                    Call println($"compute node: {node}")
+                Next
+
+                Call println($"master node address: {localMaster}")
+            End If
+
             Return New RunParallel With {
                 .master = parallelBase,
-                .seqSet = seqSet _
-                    .ToDictionary(Function(i) i.name,
-                                  Function(i)
-                                      Return DirectCast(i.value, Array)
-                                  End Function),
+                .seqSet = seqDict,
                 .size = checkSize(Scan0),
                 .task = taskPayload.ToArray,
                 .debugPort = argv.getValue("bootstrap", env, -1),
                 .debug = debug,
                 .slaveDebug = argv.getValue("slaveDebug", env, False),
-                .taskNames = setTaskNames(taskNames)
+                .taskNames = setTaskNames(taskNames),
+                .workers = workers,
+                .masterHost = localMaster,
+                .sshKey = sshKey,
+                .remoteRscript = remoteRscript,
+                .remoteLibPath = remoteLibPath,
+                .dryRun = dryRun,
+                .startupTimeoutMs = startupTimeoutMs
             }
         End If
     End Function
