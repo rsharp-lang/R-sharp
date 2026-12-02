@@ -59,6 +59,13 @@ for TEST in "${TESTS[@]}"; do
 
     LOG="$HERE/_run_$NAME.log"
 
+    # 判定依据是 DebugAudit 的结构化报告（R#.exe 会把脚本源码连同 [FAIL] 字样
+    # 一起打印到标准输出，不能直接 grep 日志）
+    REPORT_NAME="${NAME%_test}_report.json"
+    REPORT="$HERE/reports/$REPORT_NAME"
+
+    rm -f "$REPORT"
+
     echo "==== $(basename "$TEST") ===="
 
     (
@@ -75,16 +82,22 @@ for TEST in "${TESTS[@]}"; do
         continue
     fi
 
-    if grep -q '\[FAIL\]' "$LOG"; then
-        echo "[FAIL] $NAME (exit=$RC, log=$LOG)"
-        grep '\[FAIL\]' "$LOG" | head -n 5 | sed 's/^/        /'
-        FAIL=$((FAIL + 1))
-        FAILED_NAMES+=("$NAME")
-    elif grep -q '\[PASS\]' "$LOG"; then
+    FAILURE_COUNT=-1
+
+    if [ -f "$REPORT" ]; then
+        FAILURE_COUNT="$(grep -o '"failureCount"[[:space:]]*:[[:space:]]*[0-9]*' "$REPORT" | grep -o '[0-9]*$' | head -n 1)"
+
+        if [ -z "$FAILURE_COUNT" ]; then
+            FAILURE_COUNT=-1
+        fi
+    fi
+
+    if [ "$FAILURE_COUNT" = "0" ]; then
         echo "[PASS] $NAME"
         PASS=$((PASS + 1))
     else
-        echo "[FAIL] $NAME : no [PASS] marker found (exit=$RC, log=$LOG)"
+        echo "[FAIL] $NAME : failureCount=$FAILURE_COUNT (exit=$RC, report=$REPORT)"
+        tail -n 12 "$LOG" | sed 's/^/        /'
         FAIL=$((FAIL + 1))
         FAILED_NAMES+=("$NAME")
     fi

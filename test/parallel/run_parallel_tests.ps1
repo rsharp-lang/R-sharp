@@ -61,8 +61,23 @@ foreach ($test in $tests) {
 
     Write-Host "==== $($test.Name) ===="
 
-    $stdout = New-Object System.IO.StreamWriter($log, $false, [System.Text.Encoding]::UTF8)
-    $stderr = New-Object System.IO.StreamWriter($err, $false, [System.Text.Encoding]::UTF8)
+    if (Test-Path $log) {
+        Remove-Item -Path $log -Force -ErrorAction SilentlyContinue
+    }
+
+    if (Test-Path $err) {
+        Remove-Item -Path $err -Force -ErrorAction SilentlyContinue
+    }
+
+    # 判定依据是 DebugAudit 的结构化报告，先删除上一次运行留下的报告
+    $reportName = ($name -replace "_test$", "") + "_report.json"
+    $reportPath = Join-Path (Join-Path $here "reports") $reportName
+
+    if (Test-Path $reportPath) {
+        Remove-Item -Path $reportPath -Force -ErrorAction SilentlyContinue
+    }
+
+    $proc = $null
 
     try {
         $proc = Start-Process -FilePath $exe `
@@ -73,8 +88,12 @@ foreach ($test in $tests) {
     } catch {
         Write-Host "[FAIL] unable to start R#: $($_.Exception.Message)" -ForegroundColor Red
         $failed.Add($name) | Out-Null
-        $stdout.Dispose()
-        $stderr.Dispose()
+        continue
+    }
+
+    if ($null -eq $proc) {
+        Write-Host "[FAIL] unable to start R#: the process object is nothing" -ForegroundColor Red
+        $failed.Add($name) | Out-Null
         continue
     }
 
@@ -88,38 +107,37 @@ foreach ($test in $tests) {
 
         Write-Host "[FAIL] $name : timeout after $TimeoutSec seconds" -ForegroundColor Red
         $failed.Add($name) | Out-Null
-        $stdout.Dispose()
-        $stderr.Dispose()
         continue
     }
 
     $proc.WaitForExit()
-    $stdout.Dispose()
-    $stderr.Dispose()
 
-    $text = ""
+    # 以 DebugAudit 的结构化报告作为判定依据：
+    # R#.exe 会把它解析出来的脚本源码打印到标准输出，源码里的 `[FAIL]` 字样会
+    # 造成误判，所以不能直接 grep 日志里的 `[FAIL]`。
+    $failureCount = -1
 
-    if (Test-Path $log) {
-        $text = Get-Content $log -Raw -ErrorAction SilentlyContinue
+    if (Test-Path $reportPath) {
+        try {
+            $json = Get-Content $reportPath -Raw | ConvertFrom-Json
+            $failureCount = [int]$json.failureCount
+        } catch {
+            $failureCount = -1
+        }
     }
 
-    $error_text = ""
-
-    if (Test-Path $err) {
-        $error_text = Get-Content $err -Raw -ErrorAction SilentlyContinue
-    }
-
-    $hasPass = $text -match "\[PASS\]"
-    $hasFail = ($text -match "\[FAIL\]") -or ($error_text -match "\[FAIL\]")
-
-    if ($hasPass -and -not $hasFail) {
+    if ($failureCount -eq 0) {
         Write-Host "[PASS] $name" -ForegroundColor Green
         $passed.Add($name) | Out-Null
     } else {
-        Write-Host "[FAIL] $name (exit=$($proc.ExitCode), log=$log)" -ForegroundColor Red
+        if ($failureCount -lt 0) {
+            Write-Host "[FAIL] $name : the DebugAudit report is missing or invalid: $reportPath" -ForegroundColor Red
+        } else {
+            Write-Host "[FAIL] $name : $failureCount check(s) failed, report: $reportPath" -ForegroundColor Red
+        }
 
-        if ($hasFail) {
-            ($text -split "`n" | Where-Object { $_ -match "\[FAIL\]" }) | Select-Object -First 5 | ForEach-Object {
+        if (Test-Path $log) {
+            Get-Content $log -Tail 12 | ForEach-Object {
                 Write-Host "        $_" -ForegroundColor Red
             }
         }

@@ -35,7 +35,9 @@ let plan = parallel(i = 1:2,
                     master_host = "10.0.0.5",
                     dry_run = TRUE) {
 
-    1 + 1
+    # dry-run 模式下闭包不会被执行，但闭包必须引用循环符号 `i`
+    # 否则 RunParallel 无法推导并行任务的数量
+    i * 2;
 }
 
 print("[STEP] 2/3 verify the generated remote commandline");

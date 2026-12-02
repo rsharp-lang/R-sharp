@@ -33,7 +33,8 @@ let result = parallel(i = 1:2, n_threads = 2, compress = TRUE) {
     let n = length(big);
     let last = big[n];
 
-    sprintf("%d|%d", n, last);
+    # 闭包必须引用循环符号 `i`
+    sprintf("%d|%d|%d", i, n, last);
 }
 let elapsed = now() - t0;
 
@@ -43,9 +44,12 @@ print(sprintf("large payload tasks finished in %s", elapsed));
 print("[STEP] 3/3 verify the received payload size");
 print(result);
 
-let expected = sprintf("%d|%d", payload_size, payload_size);
+let expected = c(
+    sprintf("1|%d|%d", payload_size, payload_size),
+    sprintf("2|%d|%d", payload_size, payload_size)
+);
 let values = unlist(result);
-let ok = DebugAudit::are_equal(c(expected, expected), values,
+let ok = DebugAudit::are_equal(expected, values,
     "the received payload is truncated: the task side symbol length is not match the master side");
 
 DebugAudit::mark("parallel_ipc_large_payload end");
