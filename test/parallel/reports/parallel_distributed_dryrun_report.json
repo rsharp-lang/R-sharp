@@ -1,0 +1,60 @@
+﻿{
+  "captures": {
+    "dry-run plan": "dotnet /opt/r-sharp/Rscript.dll --parallel --master 10001 --host 10.0.0.5 --delegate Parallel::slave --SetDllDirectory /opt/r-sharp /@set internal_pipeline=TRUE"
+  },
+  "failureCount": 0,
+  "records": [
+    {
+      "time": "2026-12-02T16:10:46.417",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "parallel_distributed_dryrun begin",
+      "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
+      "line": 369,
+      "member": "mark",
+      "threadId": 4,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-02T16:10:50.506",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "dry-run plan = dotnet /opt/r-sharp/Rscript.dll --parallel --master 10000 --host 10.0.0.5 --delegate Parallel::slave --SetDllDirectory /opt/r-sharp /@set internal_pipeline=TRUE",
+      "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
+      "line": 369,
+      "member": "mark",
+      "threadId": 4,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-02T16:10:50.507",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "dry-run plan = dotnet /opt/r-sharp/Rscript.dll --parallel --master 10001 --host 10.0.0.5 --delegate Parallel::slave --SetDllDirectory /opt/r-sharp /@set internal_pipeline=TRUE",
+      "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
+      "line": 369,
+      "member": "mark",
+      "threadId": 4,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-02T16:10:51.356",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "parallel_distributed_dryrun end",
+      "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
+      "line": 369,
+      "member": "mark",
+      "threadId": 4,
+      "elapsedMs": 0,
+      "succeeded": true
+    }
+  ]
+}
