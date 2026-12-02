@@ -4,11 +4,11 @@
   "failureCount": 0,
   "records": [
     {
-      "time": "2026-12-02T16:09:12.299",
+      "time": "2026-12-02T16:11:16.490",
       "kind": "Mark",
       "level": "infom",
       "expression": null,
-      "message": "parallel_ipc_multi_symbol begin",
+      "message": "parallel_ipc_error begin",
       "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
       "line": 369,
       "member": "mark",
@@ -17,11 +17,11 @@
       "succeeded": true
     },
     {
-      "time": "2026-12-02T16:09:23.018",
+      "time": "2026-12-02T16:11:37.069",
       "kind": "Mark",
       "level": "infom",
       "expression": null,
-      "message": "parallel_ipc_multi_symbol end",
+      "message": "parallel_ipc_error end",
       "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
       "line": 369,
       "member": "mark",
