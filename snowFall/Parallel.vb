@@ -388,17 +388,35 @@ Public Module Parallel
         Dim preflight As Boolean = True
 
         If Not ___argvSet_____ Is Nothing Then
-            hosts = ___argvSet_____.getValue(Of String())("hosts", env, Nothing)
-            sshKey = ___argvSet_____.getValue(Of String())("ssh_key", env, Nothing)
-            sshPort = ___argvSet_____.getValue(Of Integer)("ssh_port", env, 22)
-            remoteRscript = ___argvSet_____.getValue(Of String())("rscript", env, Nothing)
-            remoteLib = ___argvSet_____.getValue(Of String())("libpath", env, Nothing)
-            masterHost = ___argvSet_____.getValue(Of String())("master_host", env, Nothing)
-            dryRun = ___argvSet_____.getValue(Of Boolean)("dry_run", env, False)
-            preflight = ___argvSet_____.getValue(Of Boolean)("preflight", env, True)
+            Dim rawHosts As Object = ___argvSet_____.getValue(Of Object)("hosts", env, Nothing)
+            Dim rawPort As Object = ___argvSet_____.getValue(Of Object)("ssh_port", env, Nothing)
+            Dim rawDryRun As Object = ___argvSet_____.getValue(Of Object)("dry_run", env, Nothing)
+            Dim rawPreflight As Object = ___argvSet_____.getValue(Of Object)("preflight", env, Nothing)
+
+            If Not rawHosts Is Nothing Then
+                hosts = CLRVector.asCharacter(rawHosts)
+            End If
+
+            sshKey = firstText(___argvSet_____.getValue(Of Object)("ssh_key", env, Nothing))
+            remoteRscript = firstText(___argvSet_____.getValue(Of Object)("rscript", env, Nothing))
+            remoteLib = firstText(___argvSet_____.getValue(Of Object)("libpath", env, Nothing))
+            masterHost = firstText(___argvSet_____.getValue(Of Object)("master_host", env, Nothing))
+
+            If Not rawPort Is Nothing Then
+                Call Integer.TryParse(firstText(rawPort), sshPort)
+            End If
+
+            If Not rawDryRun Is Nothing Then
+                dryRun = firstLogical(rawDryRun)
+            End If
+
+            If Not rawPreflight Is Nothing Then
+                preflight = firstLogical(rawPreflight)
+            End If
         End If
 
         Dim workers As HostSpec() = HostSpec.ParseAll(hosts, If(sshPort <= 0, 22, sshPort))
+
 
         If remoteRscript.StringEmpty AndAlso Not remoteLib.StringEmpty Then
             remoteRscript = $"{remoteLib.TrimEnd("/"c, "\"c)}/Rscript.dll"
@@ -529,6 +547,40 @@ Public Module Parallel
 
         ' finally returns the output result dataset
         Return REnv.TryCastGenericArray(output.ToArray, env)
+    End Function
+
+    ''' <summary>
+    ''' get the first text value from the r# option value
+    ''' </summary>
+    ''' <param name="value"></param>
+    ''' <returns></returns>
+    Private Function firstText(value As Object) As String
+        If value Is Nothing Then
+            Return Nothing
+        End If
+
+        Dim text As String() = CLRVector.asCharacter(value)
+
+        If text.IsNullOrEmpty Then
+            Return Nothing
+        Else
+            Return text(Scan0)
+        End If
+    End Function
+
+    ''' <summary>
+    ''' get the first logical value from the r# option value
+    ''' </summary>
+    ''' <param name="value"></param>
+    ''' <returns></returns>
+    Private Function firstLogical(value As Object) As Boolean
+        Dim flags As Boolean() = CLRVector.asLogical(value)
+
+        If flags.IsNullOrEmpty Then
+            Return False
+        Else
+            Return flags(Scan0)
+        End If
     End Function
 
     <Extension>

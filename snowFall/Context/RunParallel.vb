@@ -253,15 +253,25 @@ Public Class RunParallel
                     [delegate]:="Parallel::slave",
                     task:=taskName
                 )
-                cli = $"[local] dotnet {cli}"
             Else
-                cli = $"[ssh] {spec.RemoteTarget} {ClusterPreflight.BuildRemoteCli(remoteRscript, port, masterHost, taskName, remoteLibPath)}"
+                cli = ClusterPreflight.BuildRemoteCli(
+                    rscript:=remoteRscript,
+                    masterPort:=port,
+                    masterHost:=masterHost,
+                    taskName:=taskName,
+                    setDllDirectory:=remoteLibPath
+                )
             End If
 
             Call println($"[dry-run] node#{index} -> {If(spec Is Nothing, "localhost", spec.ToString)}")
-            Call println($"         {cli}")
 
-            Return $"DRY-RUN#{index}@{If(spec Is Nothing, "localhost", spec.ToString)}"
+            If spec Is Nothing OrElse spec.IsLocal Then
+                Call println($"         [local] dotnet {cli}")
+            Else
+                Call println($"         [ssh] {spec.RemoteTarget} {cli}")
+            End If
+
+            Return cli
         End If
 
         Do While True

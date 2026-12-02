@@ -1,0 +1,47 @@
+﻿{
+  "captures": {
+    "parallel tasks done": "elapsed=00:00:13"
+  },
+  "failureCount": 0,
+  "records": [
+    {
+      "time": "2026-12-02T15:59:41.105",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "parallel_ipc_basic begin",
+      "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
+      "line": 369,
+      "member": "mark",
+      "threadId": 4,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-02T15:59:53.855",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "parallel tasks done = elapsed=00:00:13",
+      "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
+      "line": 369,
+      "member": "mark",
+      "threadId": 4,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-02T15:59:53.891",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "parallel_ipc_basic end",
+      "sourceFile": "G:\\GCModeller\\src\\R-sharp\\studio\\Rsharp_kit\\devkit\\debugAudit.vb",
+      "line": 369,
+      "member": "mark",
+      "threadId": 4,
+      "elapsedMs": 0,
+      "succeeded": true
+    }
+  ]
+}

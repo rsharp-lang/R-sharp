@@ -171,7 +171,7 @@ Namespace Context.Cluster
                                         Optional defaultPort As Integer = 22,
                                         Optional defaultUser As String = Nothing) As HostSpec()
 
-            If specs.IsNullOrEmpty Then
+            If specs Is Nothing OrElse Not specs.Any() Then
                 Return New HostSpec() {}
             End If
 

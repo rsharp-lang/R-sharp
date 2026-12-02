@@ -151,10 +151,14 @@ Namespace Context.RPC
                         Return buffer404(name)
                     ElseIf compress Then
                         Using buffer As MemoryStream = resp.ChunkBuffer.UnZipStream
+                            ' 20261202 the `UnZipStream` 返回的 memory stream 的位置停在末尾，
+                            ' 而反序列化需要从头开始读取，否则会抛 EndOfStreamException
+                            Call buffer.Seek(Scan0, SeekOrigin.Begin)
                             Return loadRemoteSymbol(name, buffer, symbols, verbose)
                         End Using
                     Else
                         Using buffer As New MemoryStream(resp.ChunkBuffer)
+                            Call buffer.Seek(Scan0, SeekOrigin.Begin)
                             Return loadRemoteSymbol(name, buffer, symbols, verbose)
                         End Using
                     End If
