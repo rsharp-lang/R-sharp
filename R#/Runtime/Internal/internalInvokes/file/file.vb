@@ -809,7 +809,7 @@ Namespace Runtime.Internal.Invokes
                           If file Is Nothing Then
                               Return ""
                           Else
-                              file = file.NormalizePathString(alphabetOnly, replacement)
+                              file = file.SanitizeFileName(alphabetOnly, replacement)
 
                               If shrink Then
                                   file = file.StringReplace(
