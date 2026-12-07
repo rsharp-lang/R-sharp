@@ -6,6 +6,7 @@ Imports SMRUCC.Rsharp.Interpreter.ExecuteEngine
 Imports SMRUCC.Rsharp.Runtime
 Imports SMRUCC.Rsharp.Runtime.Components
 Imports SMRUCC.Rsharp.Runtime.Components.[Interface]
+Imports SMRUCC.Rsharp.Runtime.Internal.[Object]
 Imports SMRUCC.Rsharp.Runtime.Interop
 Imports SMRUCC.Rsharp.Runtime.Vectorization
 
@@ -216,8 +217,38 @@ Module debugAuditRTools
     ''' </example>
     <ExportAPI("capture")>
     Public Sub capture(<RLazyExpression> value As Expression, Optional env As Environment = Nothing)
-        Call DebugAudit.Capture(ExpressionText(value), If(value Is Nothing, Nothing, value.Evaluate(env)))
+        Dim val As Object = If(value Is Nothing, Nothing, value.Evaluate(env))
+        Dim name As String = ExpressionText(value)
+        Dim obj As Object = DebugValue(val)
+
+        Call DebugAudit.Capture(name, obj)
     End Sub
+
+    Private Function DebugValue(val As Object) As Object
+        If TypeOf val Is vector Then
+            val = CLRVector.asObject(val)
+        ElseIf TypeOf val Is list Then
+            Dim json As New Dictionary(Of String, Object)
+            Dim list As list = DirectCast(val, list)
+
+            For Each name As String In list.getNames
+                Call json.Add(name, DebugValue(list.getByName(name)))
+            Next
+
+            Return json
+        ElseIf TypeOf val Is dataframe Then
+            Dim json As New Dictionary(Of String, Object)
+            Dim list As dataframe = DirectCast(val, dataframe)
+
+            For Each name As String In list.getNames
+                Call json.Add(name, DebugValue(list.getColumnVector(name)))
+            Next
+
+            Return json
+        End If
+
+        Return val
+    End Function
 
     ''' <summary>
     ''' 以显式名称记录一个表达式的值到全局变量快照
