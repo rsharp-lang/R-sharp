@@ -226,7 +226,9 @@ Module debugAuditRTools
 
     Private Function DebugValue(val As Object) As Object
         If TypeOf val Is vector Then
-            val = CLRVector.asObject(val)
+            Dim vec As vector = DirectCast(val, vector)
+
+            val = CLRVector.asCharacter(val)
         ElseIf TypeOf val Is list Then
             Dim json As New Dictionary(Of String, Object)
             Dim list As list = DirectCast(val, list)
@@ -262,7 +264,10 @@ Module debugAuditRTools
             Return
         End If
 
-        Call DebugAudit.Capture(name, If(value Is Nothing, Nothing, value.Evaluate(env)))
+        Dim val As Object = If(value Is Nothing, Nothing, value.Evaluate(env))
+        Dim obj As Object = DebugValue(val)
+
+        Call DebugAudit.Capture(name, obj)
     End Sub
 
     ''' <summary>
