@@ -281,7 +281,7 @@ Module jsonlitePackage
                              <RRawVectorArgument(GetType(String))> Optional args As list = Nothing,
                              <RRawVectorArgument(GetType(String))> Optional env As Environment = Nothing) As Object
 
-        Return Rbase.JSON.json_encode(x, args:=args, env:=env)
+        Return Rbase.JSON.json_encode(x, args:=args, indent:=pretty, env:=env)
     End Function
 
 End Module
