@@ -309,9 +309,9 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="4.159.0" />
     <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.159.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
-    <PackageReference Include="System.Resources.Extensions" Version="11.0.0" />
-    <PackageReference Include="System.Security.Permissions" Version="11.0.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.1" />
+    <PackageReference Include="System.Resources.Extensions" Version="11.0.1" />
+    <PackageReference Include="System.Security.Permissions" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
