@@ -1848,6 +1848,9 @@
       <BuildType Solution="Rsharp_app_release|x86" Project="Release" />
       <Platform Solution="*|x64" Project="x64" />
     </Project>
+    <Project Path="../runtime/sciBASIC#/Data_science/Optimization/Optimization/Optimization.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
   </Folder>
   <Folder Name="/framework/math.dll/">
     <Project Path="../runtime/sciBASIC#/Data_science/MachineLearning/GLMNet/GLMNet.vbproj">
@@ -3860,10 +3863,6 @@
     <BuildType Solution="PlantMAT|x64" Project="Debug" />
     <BuildType Solution="PlantMAT|x86" Project="Debug" />
     <BuildType Solution="RsharpDev|*" Project="Rsharp_app_release" />
-    <Platform Solution="*|x64" Project="x64" />
-  </Project>
-  <Project Path="../runtime/sciBASIC#/Data_science/Optimization/Optimization/Optimization.vbproj">
-    <BuildType Solution="Rsharp_app_release|*" Project="Rsharp_app_release" />
     <Platform Solution="*|x64" Project="x64" />
   </Project>
 </Solution>
