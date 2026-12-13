@@ -141,7 +141,7 @@ Module math
 
     <RGenericOverloads("as.data.frame")>
     Private Function lassoResultTable(lasso As LassoFit, args As list, env As Environment) As Rdataframe
-        Return New Rdataframe With {.columns = lasso.toDataFrame}
+        Return New Rdataframe With {.columns = lasso.toDataFields}
     End Function
 
     ''' <summary>
