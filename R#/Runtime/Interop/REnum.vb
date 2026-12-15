@@ -67,7 +67,7 @@ Imports Microsoft.VisualBasic.Scripting.Runtime
 Namespace Runtime.Interop
 
     ''' <summary>
-    ''' VB.NET enum type wrapper in R#
+    ''' VB.NET clr enum type wrapper in R#
     ''' </summary>
     Public Class REnum
 
