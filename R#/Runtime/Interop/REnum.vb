@@ -61,6 +61,7 @@
 
 Imports System.Reflection
 Imports Microsoft.VisualBasic.ComponentModel.Collection
+Imports Microsoft.VisualBasic.ComponentModel.DataSourceModel
 Imports Microsoft.VisualBasic.Linq
 Imports Microsoft.VisualBasic.Scripting.Runtime
 
@@ -80,6 +81,8 @@ Namespace Runtime.Interop
         ReadOnly namedValues As New Dictionary(Of String, Object)
         ReadOnly intValues As New Dictionary(Of String, Object)
         ReadOnly namedIntegers As New Dictionary(Of String, Long)
+        ReadOnly aliasValues As New Dictionary(Of String, Object)
+        ReadOnly aliasIntegers As New Dictionary(Of String, Long)
 
         Public ReadOnly Iterator Property values As IEnumerable(Of Object)
             Get
@@ -115,6 +118,8 @@ Namespace Runtime.Interop
 
             If namedIntegers.ContainsKey(key) Then
                 Return namedIntegers(key)
+            ElseIf aliasIntegers.ContainsKey(key) Then
+                Return aliasIntegers(key)
             Else
                 Return Conversion.CTypeDynamic(val, GetType(Long))
             End If
@@ -145,21 +150,61 @@ Namespace Runtime.Interop
                 namedValues(desc_str) = flag
                 namedIntegers(desc_str) = int
             Next
+
+            Call doAliasParser()
+        End Sub
+
+        Private Sub doAliasParser()
+            For Each field As FieldInfo In raw.GetFields.Where(Function(member) member.FieldType Is raw)
+                Dim names As EnumNamesAttribute = field.GetAttribute(Of EnumNamesAttribute)
+
+                If names Is Nothing Then
+                    Continue For
+                End If
+
+                Dim value As Object = field.GetValue(Nothing)
+                Dim int As Long = CLng(value)
+
+                For Each [alias] As String In names.alias
+                    If String.IsNullOrWhiteSpace([alias]) Then
+                        Continue For
+                    End If
+
+                    Dim key As String = [alias].ToLower
+
+                    ' canonical names and descriptions always take precedence
+                    If namedValues.ContainsKey(key) OrElse aliasValues.ContainsKey(key) Then
+                        Continue For
+                    End If
+
+                    aliasValues(key) = value
+                    aliasIntegers(key) = int
+                Next
+            Next
         End Sub
 
         Public Function hasName(name As String) As Boolean
-            Return namedValues.ContainsKey(name.ToLower)
+            Dim key As String = name.ToLower
+
+            Return namedValues.ContainsKey(key) OrElse aliasValues.ContainsKey(key)
         End Function
 
         ''' <summary>
-        ''' get enum value by enum name or enum description text
+        ''' get enum value by enum name, enum description text or enum alias
         ''' </summary>
         ''' <param name="name">
-        ''' case ignored enum name or enum description text
+        ''' case ignored enum name, enum description text or enum alias
         ''' </param>
         ''' <returns></returns>
         Public Function GetByName(name As String) As Object
-            Return namedValues.TryGetValue(name.ToLower)
+            Dim key As String = name.ToLower
+            Dim value As Object = Nothing
+
+            If namedValues.TryGetValue(key, value) Then
+                Return value
+            Else
+                Return aliasValues.TryGetValue(key)
+            End If
         End Function
 
         Public Function getByIntVal(int As Long) As Object
