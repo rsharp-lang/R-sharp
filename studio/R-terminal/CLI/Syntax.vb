@@ -68,6 +68,10 @@ Partial Module CLI
     Public Function SyntaxText(args As CommandLine) As Integer
         Dim script$ = args <= "/script"
 
+        If script.StringEmpty Then
+            script = args.Parameters.FirstOrDefault
+        End If
+
         If script.ExtensionSuffix("R") Then
             Dim Rscript As RlangScript = RlangScript.FromFile(script)
             Dim error$ = Nothing
@@ -82,6 +86,7 @@ Partial Module CLI
                 Call Log4VB.Println([error], ConsoleColor.Red)
                 Call VBDebugger.WaitOutput()
             Else
+                Call Console.WriteLine("inspect of the parsed R syntax:")
                 Call Console.WriteLine(program.ToString)
             End If
         Else

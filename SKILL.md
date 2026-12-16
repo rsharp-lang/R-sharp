@@ -225,10 +225,10 @@ print("[PASS] all checks passed");
 ### 已验证的 R# 陷阱
 
 - 脚本里**没有** VB 的 `Call` 关键字，直接写 `DebugAudit::reset();`。
-- `namespace::require(...) != TRUE` 会让 R# 语法解析器报 `Unsure for parse: '!='`；先把返回值赋给局部变量再比较。
 - 任何形式的 `--debug`（包括 `--debug=none`）都会令 `Rscript.debug=TRUE`，此时 ExportAPI 抛出的 CLR 异常**不会**被包装成 R# `Message`，`tryCatch` 捕获不到。因此 `require()` 失败总是直接终止脚本；需要用 `tryCatch` 捕获的错误断言请改用 `check_throws()`。
 - CLR 对象与 `NULL` 直接比较可能报 `argument is of length zero`；改用 `value_text()` 判断是否为空。
 - 失败断言会以 warning 形式打印到标准输出（含表达式文本与脚本行号），这是预期行为，不代表测试失败；结论仍以 `[PASS]`/`[FAIL]` 与 `failure_count()` 为准。
+- R# 不能直接通过 `$` 操作符读取 CLR 对象属性，而是需要采用 `[clr_obj]::property_name` 的语法形式进行CLR对象属性值的读取操作，但是需要注意这个语法对大小写敏感。这个语法对于可读属性或者可读的公共字段都可以使用
 
 ## 结果验证与故障定位
 
