@@ -67,9 +67,9 @@ Imports SMRUCC.Rsharp.Runtime.Internal.Object.Converts
 Namespace Runtime.Internal.Object
 
     ''' <summary>
-    ''' Proxy for VB.NET class <see cref="Object"/>
+    ''' Proxy for VisualBasic.NET clr class <see cref="Object"/>
     ''' </summary>
-    Public Class vbObject : Inherits s4Reflector
+    Public Class CLRObject : Inherits s4Reflector
         Implements RNameIndex
 
         ''' <summary>
@@ -177,8 +177,8 @@ Namespace Runtime.Internal.Object
         End Function
 
         <MethodImpl(MethodImplOptions.AggressiveInlining)>
-        Public Shared Function CreateInstance(type As Type) As vbObject
-            Return New vbObject(Activator.CreateInstance(type))
+        Public Shared Function CreateInstance(type As Type) As CLRObject
+            Return New CLRObject(Activator.CreateInstance(type))
         End Function
     End Class
 End Namespace

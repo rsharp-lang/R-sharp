@@ -88,8 +88,8 @@ Namespace Runtime.Internal
         Friend Function GetHtml(x As Object, args As list, env As Environment) As Object
             Dim keyType As Type = x.GetType
 
-            If keyType Is GetType(vbObject) Then
-                Return GetHtml(DirectCast(x, vbObject).target, args, env)
+            If keyType Is GetType(CLRObject) Then
+                Return GetHtml(DirectCast(x, CLRObject).target, args, env)
             Else
                 Return generic.invokeGeneric(args, x, env, funcName:=toHtml_apiName)
             End If

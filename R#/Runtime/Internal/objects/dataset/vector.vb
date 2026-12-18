@@ -183,7 +183,7 @@ Namespace Runtime.Internal.Object
 
         Private Shared Function loadGenericCollection(input As IEnumerable, model As Type, env As Environment) As Array
             Dim list As IList = Activator.CreateInstance(GetType(List(Of )).MakeGenericType(model))
-            Dim isObjWrapper As Boolean = model Is GetType(vbObject)
+            Dim isObjWrapper As Boolean = model Is GetType(CLRObject)
             Dim isNumeric As Boolean = DataFramework.IsNumericType(model)
             Dim is_interface As Boolean = model.IsInterface
             Dim null_zero As Object = Nothing
@@ -193,8 +193,8 @@ Namespace Runtime.Internal.Object
             End If
 
             For Each obj As Object In input
-                If Not isObjWrapper AndAlso TypeOf obj Is vbObject Then
-                    obj = DirectCast(obj, vbObject).target
+                If Not isObjWrapper AndAlso TypeOf obj Is CLRObject Then
+                    obj = DirectCast(obj, CLRObject).target
                 End If
 
                 If Not obj Is Nothing Then

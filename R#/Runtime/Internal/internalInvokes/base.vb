@@ -1350,8 +1350,8 @@ Namespace Runtime.Internal.Invokes
                     Return Nothing
                 End If
             Else
-                If TypeOf units Is vbObject Then
-                    units = DirectCast(units, vbObject).target
+                If TypeOf units Is CLRObject Then
+                    units = DirectCast(units, CLRObject).target
                 End If
                 If TypeOf units Is String Then
                     units = New unit With {.name = units}
@@ -3940,8 +3940,8 @@ print_nil:
                             Call DirectCast(dispose, RFunction).Invoke(env, invokeArgument(obj))
                         End Sub
             ElseIf TypeOf dispose Is String Then
-                If TypeOf x Is vbObject Then
-                    x = DirectCast(x, vbObject).target
+                If TypeOf x Is CLRObject Then
+                    x = DirectCast(x, CLRObject).target
                 End If
 
                 If x.GetType.ImplementInterface(GetType(ISaveHandle)) Then

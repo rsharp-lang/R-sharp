@@ -601,7 +601,7 @@ Namespace Interpreter
                 Call arguments.Keys.GetJson.info
 
                 If arguments.Any(Function(a) a.Name = "!script") Then
-                    Dim magic As vbObject = arguments _
+                    Dim magic As CLRObject = arguments _
                         .Where(Function(a) a.Name = "!script") _
                         .First _
                         .Value
@@ -716,7 +716,7 @@ Namespace Interpreter
 
                 arguments = arguments _
                     .SafeQuery _
-                    .JoinIterates(New NamedValue(Of Object)("!script", New vbObject(script))) _
+                    .JoinIterates(New NamedValue(Of Object)("!script", New CLRObject(script))) _
                     .ToArray
                 result = RunInternal(Rscript, arguments, globalEnv)
             Else

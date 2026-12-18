@@ -106,8 +106,8 @@ Namespace Interpreter.ExecuteEngine.ExpressionSymbols.Operators
                 Return objVal
             ElseIf objVal Is Nothing Then
                 Return Nothing
-            ElseIf TypeOf objVal Is vbObject Then
-                objVal = DirectCast(objVal, vbObject).target
+            ElseIf TypeOf objVal Is CLRObject Then
+                objVal = DirectCast(objVal, CLRObject).target
             End If
             If TypeOf objVal Is vector Then
                 objVal = DirectCast(objVal, vector).data

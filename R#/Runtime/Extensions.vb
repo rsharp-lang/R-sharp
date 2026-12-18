@@ -61,7 +61,7 @@ Imports Microsoft.VisualBasic.Linq
 Imports SMRUCC.Rsharp.Interpreter.ExecuteEngine.ExpressionSymbols.Closure
 Imports SMRUCC.Rsharp.Runtime.Components.Interface
 Imports SMRUCC.Rsharp.Runtime.Internal.[Object]
-Imports vbObject = SMRUCC.Rsharp.Runtime.Internal.Object.vbObject
+Imports CLRObject = SMRUCC.Rsharp.Runtime.Internal.Object.CLRObject
 
 Namespace Runtime
 
@@ -154,8 +154,8 @@ Namespace Runtime
 
                     arrayType = x.GetType
 
-                    If arrayType Is GetType(vbObject) Then
-                        arrayType = DirectCast(x, vbObject).target.GetType
+                    If arrayType Is GetType(CLRObject) Then
+                        arrayType = DirectCast(x, CLRObject).target.GetType
                     End If
 
                     types.Add(arrayType)

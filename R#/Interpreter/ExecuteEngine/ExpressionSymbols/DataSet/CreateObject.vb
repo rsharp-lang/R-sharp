@@ -112,12 +112,12 @@ Namespace Interpreter.ExecuteEngine.ExpressionSymbols.DataSets
 
         Public Overrides Function Evaluate(envir As Environment) As Object
             Dim type = TryGetType(name, envir)
-            Dim obj As vbObject
+            Dim obj As CLRObject
 
             If type Like GetType(Message) Then
                 Return type.TryCast(Of Message)
             Else
-                obj = vbObject.CreateInstance(type.TryCast(Of IRType).raw)
+                obj = CLRObject.CreateInstance(type.TryCast(Of IRType).raw)
             End If
 
             Dim err As New Value(Of Object)

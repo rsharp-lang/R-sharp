@@ -148,7 +148,7 @@ Namespace Runtime.Internal.Object.Converts
                 Dim type As Type = obj.GetType
 
                 Select Case type
-                    Case GetType(vbObject), GetType(vector), GetType(list)
+                    Case GetType(CLRObject), GetType(vector), GetType(list)
                         Return obj
                     Case GetType(RReturn)
                         Return asObject(DirectCast(obj, RReturn).Value)
@@ -156,10 +156,10 @@ Namespace Runtime.Internal.Object.Converts
                         If type.IsArray Then
                             Return Runtime.asVector(Of Object)(obj) _
                                 .AsObjectEnumerator _
-                                .Select(Function(o) New vbObject(o)) _
+                                .Select(Function(o) New CLRObject(o)) _
                                 .ToArray
                         Else
-                            Return New vbObject(obj)
+                            Return New CLRObject(obj)
                         End If
                 End Select
             End If
@@ -391,8 +391,8 @@ Namespace Runtime.Internal.Object.Converts
                 Return DirectCast(x, Array).AsObjectEnumerator(Of list).castListRowsToDataframe(env)
 
             Else
-                If TypeOf x Is vbObject Then
-                    x = DirectCast(x, vbObject).target
+                If TypeOf x Is CLRObject Then
+                    x = DirectCast(x, CLRObject).target
                 End If
 
                 If DirectCast(args, list).hasName("features") Then
@@ -723,8 +723,8 @@ RE0:
                             For i As Integer = 0 To .Length - 1
                                 x = .GetValue(i)
 
-                                If TypeOf x Is vbObject Then
-                                    x = DirectCast(x, vbObject).target
+                                If TypeOf x Is CLRObject Then
+                                    x = DirectCast(x, CLRObject).target
                                 End If
 
                                 list.SetValue(x, i)

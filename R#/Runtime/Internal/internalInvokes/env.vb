@@ -476,7 +476,7 @@ Namespace Runtime.Internal.Invokes
         End Function
 
         <Extension>
-        Public Function CallClrMemberFunction(what As vbObject, calls$, args As Object, envir As Environment) As Object
+        Public Function CallClrMemberFunction(what As CLRObject, calls$, args As Object, envir As Environment) As Object
             Dim member As Object
 
             If Not what.existsName(calls) Then
@@ -505,8 +505,8 @@ Namespace Runtime.Internal.Invokes
             Dim targetType As Type = what.GetType
 
             ' call api from an object instance 
-            If targetType Is GetType(vbObject) Then
-                Return DirectCast(what, vbObject).CallClrMemberFunction(calls, args, envir)
+            If targetType Is GetType(CLRObject) Then
+                Return DirectCast(what, CLRObject).CallClrMemberFunction(calls, args, envir)
             ElseIf targetType Is GetType(list) Then
                 Throw New NotImplementedException
             Else

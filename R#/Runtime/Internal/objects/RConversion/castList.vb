@@ -195,9 +195,9 @@ Namespace Runtime.Internal.Object.Converts
                     Return DirectCast(obj, IDictionary).dictionaryToRList(args, env)
                 Case GetType(list)
                     Return obj
-                Case GetType(vbObject)
+                Case GetType(CLRObject)
                     ' object property as list data
-                    Return DirectCast(obj, vbObject).objCastList(args, env)
+                    Return DirectCast(obj, CLRObject).objCastList(args, env)
                 Case GetType(dataframe)
                     Return dataframe_castList(obj, args, env)
                 Case Else
@@ -210,7 +210,7 @@ Namespace Runtime.Internal.Object.Converts
                         ' implements call the generic function of as.list
                         Return callFunc(obj, args, env)
                     Else
-                        Return New vbObject(obj).objCastList(args, env)
+                        Return New CLRObject(obj).objCastList(args, env)
                     End If
             End Select
         End Function
@@ -298,7 +298,7 @@ Namespace Runtime.Internal.Object.Converts
         ''' this function may returns an error message if the clr object property read error.
         ''' </returns>
         <Extension>
-        Private Function objCastList(vbobj As vbObject, args As list, env As Environment) As Object
+        Private Function objCastList(vbobj As CLRObject, args As list, env As Environment) As Object
             Dim list As New Dictionary(Of String, Object)
             Dim metadata As PropertyInfo = Nothing
 

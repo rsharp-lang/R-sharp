@@ -222,7 +222,7 @@ Namespace Runtime.Internal.Invokes
         ''' </returns>
         <ExportAPI("sessionInfo")>
         <RApiReturn(GetType(RSessionInfo))>
-        Public Function sessionInfo(env As Environment) As vbObject
+        Public Function sessionInfo(env As Environment) As CLRObject
             Dim dev As String = env.globalEnvironment.stdout.env _
                 .ToString _
                 .ToLower
@@ -247,7 +247,7 @@ Namespace Runtime.Internal.Invokes
                 .basePkgs = invoke.ls.slots.Keys.ToArray
             }
 
-            Return New vbObject(info)
+            Return New CLRObject(info)
         End Function
 
         <ExportAPI("Sys.activators")>

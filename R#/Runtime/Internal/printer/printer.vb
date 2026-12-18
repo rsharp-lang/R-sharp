@@ -108,7 +108,7 @@ Namespace Runtime.Internal.ConsolePrinter
         Sub New()
             RtoString(GetType(Color)) = Function(c) DirectCast(c, Color).ToHtmlColor.ToLower
             RtoString(GetType(Byte)) = Function(b) "&H" & CInt(DirectCast(b, Byte)).ToHexString
-            RtoString(GetType(vbObject)) = Function(o) DirectCast(o, vbObject).ToString
+            RtoString(GetType(CLRObject)) = Function(o) DirectCast(o, CLRObject).ToString
             RtoString(GetType(pipeline)) = Function(o) DirectCast(o, pipeline).ToString
             RtoString(GetType(RType)) = Function(o) DirectCast(o, RType).ToString
             RtoString(GetType(DateTime)) = AddressOf DateToString
@@ -307,8 +307,8 @@ Namespace Runtime.Internal.ConsolePrinter
                     Call output.Flush()
                     Return err
                 End If
-            ElseIf valueType Is GetType(vbObject) Then
-                Call DirectCast(x, vbObject).ToString.DoCall(AddressOf output.WriteLine)
+            ElseIf valueType Is GetType(CLRObject) Then
+                Call DirectCast(x, CLRObject).ToString.DoCall(AddressOf output.WriteLine)
             Else
 printSingleElement:
                 Call output.WriteLine("[1] " & printer.ValueToString(x, env))

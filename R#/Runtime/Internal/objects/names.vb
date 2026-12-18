@@ -134,8 +134,8 @@ Namespace Runtime.Internal.Object
             Select Case type
                 Case GetType(list), GetType(dataframe)
                     Return DirectCast([object], RNames).getNames
-                Case GetType(vbObject)
-                    Return DirectCast([object], vbObject).getNames
+                Case GetType(CLRObject)
+                    Return DirectCast([object], CLRObject).getNames
                 Case GetType(vector)
                     Return DirectCast([object], vector).getNames
                 Case Else

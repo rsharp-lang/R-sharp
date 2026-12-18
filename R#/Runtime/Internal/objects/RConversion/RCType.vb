@@ -111,7 +111,7 @@ Namespace Runtime.Internal.Object.Converts
 
         ''' <summary>
         ''' If target <paramref name="type"/> is <see cref="Object"/>, then this function 
-        ''' will stop the narrowing conversion from <see cref="vbObject"/> wrapper to 
+        ''' will stop the narrowing conversion from <see cref="CLRObject"/> wrapper to 
         ''' object type
         ''' </summary>
         ''' <param name="obj"></param>
@@ -122,10 +122,10 @@ Namespace Runtime.Internal.Object.Converts
         Public Shared Function CTypeDynamic(obj As Object, type As Type, env As Environment) As Object
             If obj Is Nothing Then
                 Return Nothing
-            ElseIf type Is GetType(vbObject) Then
+            ElseIf type Is GetType(CLRObject) Then
                 Return asObject(obj)
-            ElseIf obj.GetType Is GetType(vbObject) Then
-                obj = DirectCast(obj, vbObject).target
+            ElseIf obj.GetType Is GetType(CLRObject) Then
+                obj = DirectCast(obj, CLRObject).target
             End If
 RE0:
             Dim objType As Type = obj.GetType

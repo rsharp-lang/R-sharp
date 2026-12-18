@@ -164,10 +164,10 @@ Namespace Runtime
 
                 If script Is Nothing Then
                     Return Nothing
-                ElseIf Not (TypeOf script.value Is vbObject AndAlso TypeOf DirectCast(script.value, vbObject).target Is MagicScriptSymbol) Then
+                ElseIf Not (TypeOf script.value Is CLRObject AndAlso TypeOf DirectCast(script.value, CLRObject).target Is MagicScriptSymbol) Then
                     Return Nothing
                 Else
-                    Return DirectCast(DirectCast(script.value, vbObject).target, MagicScriptSymbol).dir
+                    Return DirectCast(DirectCast(script.value, CLRObject).target, MagicScriptSymbol).dir
                 End If
             End Get
         End Property

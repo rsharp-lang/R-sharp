@@ -132,8 +132,8 @@ Namespace Development.Components
                 End If
 
                 Return list
-            ElseIf TypeOf Robj Is vbObject Then
-                Return GetObject(DirectCast(Robj, vbObject).target)
+            ElseIf TypeOf Robj Is CLRObject Then
+                Return GetObject(DirectCast(Robj, CLRObject).target)
             ElseIf TypeOf Robj Is dataframe Then
                 Dim df As dataframe = DirectCast(Robj, dataframe)
                 Dim raw As Dictionary(Of String, Array) = df.columns
@@ -164,8 +164,8 @@ Namespace Development.Components
                 Return DirectCast(any, vector).data
             ElseIf TypeOf any Is list Then
                 Return DirectCast(any, list).slots
-            ElseIf TypeOf any Is vbObject Then
-                Return DirectCast(any, vbObject).target
+            ElseIf TypeOf any Is CLRObject Then
+                Return DirectCast(any, CLRObject).target
             ElseIf TypeOf any Is pipeline Then
                 Return DirectCast(any, pipeline).populates(Of Object)(env).ToArray
             ElseIf TypeOf any Is dataframe Then

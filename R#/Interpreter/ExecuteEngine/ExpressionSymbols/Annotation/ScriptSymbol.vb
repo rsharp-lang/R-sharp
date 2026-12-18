@@ -81,7 +81,7 @@ Namespace Interpreter.ExecuteEngine.ExpressionSymbols.Annotation
             If script Is Nothing Then
                 Return Nothing
             Else
-                Dim magic As MagicScriptSymbol = DirectCast(script.value, vbObject).TryCast(Of MagicScriptSymbol)
+                Dim magic As MagicScriptSymbol = DirectCast(script.value, CLRObject).TryCast(Of MagicScriptSymbol)
                 Dim fullName As String = magic.fullName
 
                 Return fullName

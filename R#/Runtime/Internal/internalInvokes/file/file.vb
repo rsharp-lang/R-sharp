@@ -1708,8 +1708,8 @@ Namespace Runtime.Internal.Invokes
                 Return generic.missingGenericSymbol("writeBin", Nothing, env)
             ElseIf TypeOf [object] Is vector Then
                 [object] = DirectCast([object], vector).data
-            ElseIf TypeOf [object] Is vbObject Then
-                [object] = DirectCast([object], vbObject).target
+            ElseIf TypeOf [object] Is CLRObject Then
+                [object] = DirectCast([object], CLRObject).target
             End If
 
             If [object] Is Nothing Then

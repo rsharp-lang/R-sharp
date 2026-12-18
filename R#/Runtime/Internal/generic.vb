@@ -275,8 +275,8 @@ Namespace Runtime.Internal
                                            suppress:=suppress,
                                            suppress_log:=True)
             End If
-            If type Is GetType(vbObject) AndAlso Not generics(funcName).ContainsKey(type) Then
-                x = DirectCast(x, vbObject).target
+            If type Is GetType(CLRObject) AndAlso Not generics(funcName).ContainsKey(type) Then
+                x = DirectCast(x, CLRObject).target
                 type = x.GetType
             End If
             If type Is GetType(vector) Then

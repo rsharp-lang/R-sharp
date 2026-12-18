@@ -225,7 +225,7 @@ Namespace Runtime.Internal.Object
         ''' <returns>direct cast</returns>
         Public Overridable Iterator Function populates(Of T)(env As Environment) As IEnumerable(Of T)
             Dim cast As T
-            Dim objWrapper As Boolean = GetType(T) Is GetType(vbObject)
+            Dim objWrapper As Boolean = GetType(T) Is GetType(CLRObject)
 
             For Each obj As Object In pipeline
                 If TypeOf obj Is Message Then
@@ -239,8 +239,8 @@ Namespace Runtime.Internal.Object
                 End If
 
                 Try
-                    If (Not objWrapper) AndAlso TypeOf obj Is vbObject Then
-                        obj = DirectCast(obj, vbObject).target
+                    If (Not objWrapper) AndAlso TypeOf obj Is CLRObject Then
+                        obj = DirectCast(obj, CLRObject).target
                     End If
 
                     cast = Nothing
@@ -353,8 +353,8 @@ Namespace Runtime.Internal.Object
             If TypeOf upstream Is Dictionary(Of String, Object).ValueCollection Then
                 upstream = DirectCast(upstream, Dictionary(Of String, Object).ValueCollection).ToArray
             End If
-            If TypeOf upstream Is vbObject Then
-                upstream = DirectCast(upstream, vbObject).target
+            If TypeOf upstream Is CLRObject Then
+                upstream = DirectCast(upstream, CLRObject).target
             End If
 
             If upstream Is Nothing Then

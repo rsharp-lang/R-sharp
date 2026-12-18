@@ -81,8 +81,8 @@ Namespace Runtime.Internal.Object
                 x = DirectCast(x, list).slots
             End If
 
-            If TypeOf x Is vbObject Then
-                x = DirectCast(x, vbObject).target
+            If TypeOf x Is CLRObject Then
+                x = DirectCast(x, CLRObject).target
             End If
 
             If x Is Nothing Then
