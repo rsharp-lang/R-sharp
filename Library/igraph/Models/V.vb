@@ -209,7 +209,7 @@ Public Class V : Inherits GraphElementCollection
         If i > vertex.Length Then
             Return Nothing
         Else
-            Return New vbObject(vertex(i - 1))
+            Return New CLRObject(vertex(i - 1))
         End If
     End Function
 

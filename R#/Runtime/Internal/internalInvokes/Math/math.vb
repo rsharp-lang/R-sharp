@@ -538,7 +538,7 @@ Namespace Runtime.Internal.Invokes
                 Return 0
             End If
 
-            Dim array = REnv.asVector(Of Object)(x)
+            Dim array = CLRVector.asObject(x)
             Dim elementType As Type = Runtime.MeasureArrayElementType(array)
 
             Select Case elementType

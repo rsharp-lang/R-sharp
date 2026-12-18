@@ -99,9 +99,9 @@ Public Class JuliaScriptLoader : Inherits ScriptLoader
         Call env.setStackInfo(stackframe)
 
         If env.FindSymbol("!script") Is Nothing Then
-            env.Push("!script", New vbObject(script), [readonly]:=False)
+            env.Push("!script", New CLRObject(script), [readonly]:=False)
         Else
-            env.FindSymbol("!script").setValue(New vbObject(script), env)
+            env.FindSymbol("!script").setValue(New CLRObject(script), env)
         End If
 
         Dim program = Rscript.ParseJlScript(R.debug)

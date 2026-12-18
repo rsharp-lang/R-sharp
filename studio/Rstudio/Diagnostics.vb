@@ -130,7 +130,7 @@ Module Diagnostics
 
             digest.Add(GetType(list), Function(obj) DirectCast(obj, list).slots)
             digest.Add(GetType(vector), Function(obj) DirectCast(obj, vector).data)
-            digest.Add(GetType(vbObject), Function(obj) DirectCast(obj, vbObject).target)
+            digest.Add(GetType(CLRObject), Function(obj) DirectCast(obj, CLRObject).target)
 
             Dim opts As New JSONSerializerOptions With {.digest = digest}
             Dim json As String = ObjectSerializer _

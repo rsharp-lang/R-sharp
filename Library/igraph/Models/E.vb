@@ -150,7 +150,7 @@ Public Class E : Inherits GraphElementCollection
         If i > edges.Length Then
             Return Nothing
         Else
-            Return New vbObject(edges(i - 1))
+            Return New CLRObject(edges(i - 1))
         End If
     End Function
 
