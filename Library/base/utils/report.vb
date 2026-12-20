@@ -47,7 +47,7 @@ Public Module report
     ''' <summary>列表块；<paramref name="ordered"/> 为 True 时输出有序列表。</summary>
     ''' 
     <ExportAPI("list")>
-    Public Function list(items As String(), Optional ordered As Boolean = False) As Block
+    Public Function listblock(items As String(), Optional ordered As Boolean = False) As Block
         Return New Block With {.type = "list", .items = items, .ordered = ordered}
     End Function
 
