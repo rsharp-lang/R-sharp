@@ -187,11 +187,15 @@ Public Module report
     ' ======================================================== 渲染
 
     ''' <summary>渲染为 markdown 文本。</summary>
+    ''' 
+    <ExportAPI("markdown")>
     Public Function markdown(blocks As Block()) As String
         Return If(blocks, New Block() {}).ToMarkdown
     End Function
 
     ''' <summary>渲染为纯文本（去掉所有标记）。</summary>
+    ''' 
+    <ExportAPI("plainText")>
     Public Function plainText(blocks As Block()) As String
         Return If(blocks, New Block() {}).ToPlainText
     End Function
