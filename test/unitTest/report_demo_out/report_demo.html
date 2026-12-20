@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>R# report 演示</title>
+<style>
+body{max-width:960px;margin:2.5rem auto;padding:0 1.25rem;font-family:"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.65;color:#1f2933;}
+h1,h2,h3,h4{line-height:1.25;margin-top:2rem;}
+h1{border-bottom:2px solid #e4e7eb;padding-bottom:.5rem;}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem;}
+th,td{border:1px solid #cbd2d9;padding:.35rem .6rem;}
+th{background:#f5f7fa;text-align:left;}
+tr:nth-child(even){background:#fafbfc;}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:6px;overflow:auto;}
+code{font-family:Consolas,monospace;}
+img{max-width:100%;height:auto;}
+blockquote{border-left:4px solid #cbd2d9;margin-left:0;padding-left:1rem;color:#52606d;}
+hr{border:none;border-top:1px solid #e4e7eb;margin:2rem 0;}
+</style>
+</head>
+<body>
+<h1>R# report 包演示</h1>
+
+<p>内容块数组可以统一渲染为 markdown、纯文本、HTML 与多种文档格式。</p>
+
+<h2>二级标题</h2>
+
+<pre><code class="language-r">print(markdown(blocks));</code></pre>
+
+<blockquote>
+<p>引用块：多行内容按行渲染。</p>
+</blockquote>
+
+<ul>
+  <li>第一项</li>
+  <li>第二项</li>
+</ul>
+
+<ol>
+  <li>step 1</li>
+  <li>step 2</li>
+</ol>
+
+<ul class="task-list">
+  <li><input type="checkbox" checked disabled /> 已完成</li>
+  <li><input type="checkbox" disabled /> 未完成</li>
+</ul>
+
+<dl>
+  <dt>R#</dt>
+  <dd>R 语言解释器</dd>
+  <dt>Block</dt>
+  <dd>报告内容块模型</dd>
+</dl>
+
+<div class="math">$$E = mc^2$$</div>
+
+<div class="footnote" id="fn-1">脚注内容</div>
+
+<hr />
+
+[scibasic.net framework](https://scibasic.net/)
+
+<p>正文段落。</p></body>
+</html>
