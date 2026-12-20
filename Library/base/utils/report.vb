@@ -32,7 +32,7 @@ Public Module report
                            Optional toc As Boolean = False,
                            Optional env As Environment = Nothing) As Object
 
-        Dim path As String = System.IO.Path.GetFullPath(file)
+        Dim path As String = file.GetFullPath
         Dim content As Block()
         Dim ext As String = path.ExtensionSuffix(dotPrefix:=True)
         Dim list As PipeIterator(Of Block) = pipeline.Stream(Of Block)(blockSet, env)
